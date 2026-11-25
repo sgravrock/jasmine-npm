@@ -3,7 +3,8 @@
   "spec_files": [
     "*[sS]pec.js",
     "reporters/**/*[sS]pec.js",
-    "filters/**/*[sS]pec.js"
+    "filters/**/*[sS]pec.js",
+    "watch/**/*[sS]pec.js"
   ],
   "helpers": [
     "helpers/**/*.js"
