@@ -2,15 +2,15 @@ const path = require('path');
 const Loader = require("../lib/loader");
 
 /*
+  Not all shared behaviors are tested here. Many are separately tested in
+  jasmine_spec.js and parallel_runner_spec.js because the code resulting
+  from de-duplication would be excessively complex.
+ */
+
+
+/*
   Preconditions that a beforeEach in the containing suite should provide:
   - this.testJasmine is the subject
-  - this.testJasmine.exit is a spy
-  - this.execute is a function that executes the env and returns a promise
-    that resolves when it's done
-
-    Not all shared behaviors are tested here. Many are separately tested in
-    jasmine_spec.js and parallel_runner_spec.js because the code resulting
-    from de-duplication would be excessively complex.
  */
 function sharedRunnerBehaviors(makeRunner) {
   describe('Shared runner behaviors', function () {
@@ -332,41 +332,51 @@ function sharedRunnerBehaviors(makeRunner) {
         });
       });
     });
+  });
+}
 
-    describe('#execute', function() {
-      describe('completion behavior', function() {
-        beforeEach(function() {
-          spyOn(this.testJasmine, 'exit');
+/*
+  Preconditions that a beforeEach in the containing suite should provide:
+  - this.testJasmine is the subject
+  - this.testJasmine.exit is a non-spy function that doesn't exit the process
+  - this.execute is a function that executes the env and returns a promise
+    that resolves when it's done
+ */
+function sharedRunnerExecuteBehaviors() {
+  describe('Shared runner behaviors for #execute', function () {
+    describe('completion behavior', function() {
+      beforeEach(function() {
+        spyOn(this.testJasmine, 'exit');
+      });
+
+      describe('default', function() {
+        it('exits successfully when the whole suite is green', async function () {
+          await this.execute({overallStatus: 'passed'});
+          expect(this.testJasmine.exit).toHaveBeenCalledWith(0);
         });
 
-        describe('default', function() {
-          it('exits successfully when the whole suite is green', async function () {
-            await this.execute({overallStatus: 'passed'});
-            expect(this.testJasmine.exit).toHaveBeenCalledWith(0);
-          });
-
-          it('exits with a distinct status code when anything in the suite is not green', async function () {
-            await this.execute({overallStatus: 'failed'});
-            expect(this.testJasmine.exit).toHaveBeenCalledWith(3);
-          });
-
-          it('exits with a distinct status code when anything in the suite is focused', async function() {
-            await this.execute({overallStatus: 'incomplete'});
-            expect(this.testJasmine.exit).toHaveBeenCalledWith(2);
-          });
+        it('exits with a distinct status code when anything in the suite is not green', async function () {
+          await this.execute({overallStatus: 'failed'});
+          expect(this.testJasmine.exit).toHaveBeenCalledWith(3);
         });
 
-        describe('When exitOnCompletion is set to false', function() {
-          it('does not exit', async function() {
-            this.testJasmine.exitOnCompletion = false;
-            await this.execute();
-            expect(this.testJasmine.exit).not.toHaveBeenCalled();
-          });
+        it('exits with a distinct status code when anything in the suite is focused', async function() {
+          await this.execute({overallStatus: 'incomplete'});
+          expect(this.testJasmine.exit).toHaveBeenCalledWith(2);
+        });
+      });
+
+      describe('When exitOnCompletion is set to false', function() {
+        it('does not exit', async function() {
+          this.testJasmine.exitOnCompletion = false;
+          await this.execute();
+          expect(this.testJasmine.exit).not.toHaveBeenCalled();
         });
       });
     });
   });
 }
+
 
 function pathEndingWith(suffix) {
   // Match glob output from either Windows or other OSes.
@@ -374,4 +384,8 @@ function pathEndingWith(suffix) {
   return jasmine.stringMatching(new RegExp(pattern));
 }
 
-module.exports = {sharedRunnerBehaviors, pathEndingWith};
+module.exports = {
+  sharedRunnerBehaviors,
+  sharedRunnerExecuteBehaviors,
+  pathEndingWith
+};

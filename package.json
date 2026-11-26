@@ -40,5 +40,8 @@
   "devDependencies": {
     "eslint": "^9.24.0",
     "eslint-plugin-jasmine": "^4.2.2"
+  },
+  "optionalDependencies": {
+    "@parcel/watcher": "^2.6.0"
   }
 }

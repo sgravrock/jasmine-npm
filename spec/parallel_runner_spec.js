@@ -1,7 +1,7 @@
 const path = require('path');
 const EventEmitter = require('node:events');
 const ConsoleReporter = require('@jasminejs/reporters/console');
-const {sharedRunnerBehaviors, pathEndingWith} = require('./shared_runner_behaviors');
+const {sharedRunnerBehaviors, sharedRunnerExecuteBehaviors, pathEndingWith} = require('./shared_runner_behaviors');
 const ParallelRunner = require("../lib/parallel_runner");
 const {poll, shortPoll} = require('./poll');
 const realJasmineCore = require('jasmine-core');
@@ -112,6 +112,7 @@ describe('ParallelRunner', function() {
       jasmineCore: stubCore(),
     });
   });
+  sharedRunnerExecuteBehaviors();
 
   it('registers a console reporter upon construction', function() {
     this.testJasmine.reportDispatcher_.specStarted('payload');

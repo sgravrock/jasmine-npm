@@ -1,7 +1,7 @@
 const path = require('path');
 const ConsoleReporter = require('@jasminejs/reporters/console');
 const Jasmine = require('../lib/jasmine');
-const {sharedRunnerBehaviors} = require('./shared_runner_behaviors');
+const {sharedRunnerBehaviors, sharedRunnerExecuteBehaviors} = require('./shared_runner_behaviors');
 const {poll, shortPoll} = require('./poll');
 
 describe('Jasmine', function() {
@@ -50,6 +50,7 @@ describe('Jasmine', function() {
       ...options,
     });
   });
+  sharedRunnerExecuteBehaviors();
 
   it('delegates #coreVersion to jasmine-core', function () {
     this.fakeJasmineCore.version = () => 'a version';

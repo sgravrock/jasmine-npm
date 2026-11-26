@@ -6,11 +6,13 @@ const process = require('process');
 const Command = require('../lib/command');
 const Jasmine = require('../lib/jasmine');
 const ParallelRunner = require("../lib/parallel_runner");
+const WatchRunner = require("../lib/watch/watch_runner");
 
 const examplesDir = path.join(path.dirname(require.resolve('jasmine-core')), 'jasmine-core', 'example', 'node_example');
 const command = new Command(path.resolve(), examplesDir, {
   Jasmine,
   ParallelRunner,
+  WatchRunner,
   print: console.log,
   terminalColumns: process.stdout.columns,
   platform: os.platform,

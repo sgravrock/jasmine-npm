@@ -70,18 +70,26 @@ describe('command', function() {
     this.fakeJasmine.loader = new Loader();
     this.Jasmine = jasmine.createSpy('Jasmine')
       .and.returnValue(this.fakeJasmine);
-      this.parallelRunner = jasmine.createSpyObj(
+    this.fakeJasmine.execute.and.returnValue(Promise.resolve());
+
+    this.parallelRunner = jasmine.createSpyObj(
       'parallelRunner',
       commonMethods
     );
     this.parallelRunner.loader = new Loader();
     this.ParallelRunner = jasmine.createSpy('ParallelRunner')
       .and.returnValue(this.parallelRunner);
-    this.fakeJasmine.execute.and.returnValue(Promise.resolve());
+
+    this.watchRunner = jasmine.createSpyObj('watchRunner',
+      [...commonMethods, 'start', 'stop']);
+    this.WatchRunner = jasmine.createSpy('WatchRuner')
+      .and.returnValue(this.watchRunner);
+
     this.command = new Command(projectBaseDir, examplesDir, {
       print: this.out.print,
       Jasmine: this.Jasmine,
       ParallelRunner: this.ParallelRunner,
+      WatchRunner: this.WatchRunner,
       platform: () => 'Oberon'
     });
   });
@@ -543,6 +551,15 @@ describe('command', function() {
         expect(output).toContain(
           '--filter-path is not supported in parallel mode.');
       });
+    });
+  });
+
+  describe('watch', function() {
+    it('starts a watch runner', async function() {
+      await this.command.run(['watch']);
+      expect(this.WatchRunner).toHaveBeenCalledWith({projectBaseDir});
+      expect(this.watchRunner.loadConfigFile)
+        .toHaveBeenCalledBefore(this.watchRunner.start);
     });
   });
 
