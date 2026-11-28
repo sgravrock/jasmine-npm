@@ -17,7 +17,11 @@ describe('watch runner', function() {
 
   describe('WatchRunner', function() {
     beforeEach(function () {
-      this.testJasmine = new WatchRunner({ cluster: this.cluster });
+      this.loader = jasmine.createSpyObj('loader', ['load']);
+      this.testJasmine = new WatchRunner({
+        cluster: this.cluster,
+        loader: this.loader,
+      });
     });
 
     sharedRunnerBehaviors(function (options) {
@@ -25,18 +29,36 @@ describe('watch runner', function() {
     });
 
     describe('#start', function () {
-      it('gets the dependency graph from a worker', async function () {
+      it('uses a previously loaded configuration', async function() {
         const config = {some: 'configuration'};
-        this.testJasmine.start(config);
+        this.loader.load.withArgs(jasmine.stringMatching('some\/path$'))
+          .and.returnValue(Promise.resolve(config));
+
+        await this.testJasmine.loadConfigFile('some/path');
+        this.testJasmine.start().catch(fail);
+
+        expect(this.worker.configure).toHaveBeenCalledWith(config);
+      });
+
+      it("rejects if the configuration wasn't loaded", async function() {
+        const promise = this.testJasmine.start();
+        await expectAsync(promise).toBeRejectedWithError(
+          'No configuration present. Call loadConfig or loadConfigFile first.'
+        );
+      });
+
+      it('gets the dependency graph from a worker', async function () {
+        await this.testJasmine.loadConfig({});
+        this.testJasmine.start().catch(fail);
 
         expect(this.cluster.setupPrimary).toHaveBeenCalledWith({
-          exec: path.join(__dirname, '../../bin/watch-worker.js')
+          exec: path.join(__dirname, '../../bin/worker.js')
         });
-        expect(this.cluster.fork).toHaveBeenCalled();
-        expect(this.worker.configure).toHaveBeenCalledWith(config);
+        await fastPoll(() => this.cluster.fork.calls.any());
+        expect(this.cluster.fork).toHaveBeenCalledBefore(this.worker.configure);
 
         this.worker.resolveConfigure();
-        await null;
+        await fastPoll(() => this.worker.send.calls.any());
         expect(this.worker.send)
           .toHaveBeenCalledWith({type: 'findDependencies'});
       });
