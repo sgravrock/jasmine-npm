@@ -3,11 +3,11 @@ const EventEmitter = require('node:events');
 const {WatchRunner, discoverDependencies} = require('../../lib/watch/watch_runner');
 const {sharedRunnerBehaviors} = require('../shared_runner_behaviors');
 
-fdescribe('watch runner', function() {
+describe('watch runner', function() {
   beforeEach(function () {
     this.cluster = jasmine.createSpyObj(
       'cluster',
-      ['configurePrimary', 'fork'],
+      ['setupPrimary', 'fork'],
     );
     this.cluster.fork.and.callFake(() => {
       this.worker = new MockWorker();
@@ -29,7 +29,7 @@ fdescribe('watch runner', function() {
         const config = {some: 'configuration'};
         this.testJasmine.start(config);
 
-        expect(this.cluster.configurePrimary).toHaveBeenCalledWith({
+        expect(this.cluster.setupPrimary).toHaveBeenCalledWith({
           exec: path.join(__dirname, '../../bin/watch-worker.js')
         });
         expect(this.cluster.fork).toHaveBeenCalled();
