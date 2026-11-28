@@ -34,7 +34,7 @@ describe('ParallelWorker', function() {
       expect(loader.load).not.toHaveBeenCalledWith('jasmine-core');
     });
 
-    it('installs globals globals is undefined', async function () {
+    it('installs globals if globals is undefined', async function () {
       const loader = jasmine.createSpyObj('loader', ['load']);
       const core = dummyCore();
       spyOn(core, 'installGlobals');
