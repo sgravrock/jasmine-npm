@@ -236,7 +236,7 @@ describe('ParallelRunner', function() {
         () => this.cluster.fork.calls.any(),
         'cluster.fork to have been called'
       );
-      const expectedPath = path.join(__dirname, '../bin/worker.js');
+      const expectedPath = path.join(__dirname, '../bin/parallel-worker.js');
       expect(this.cluster.setupPrimary).toHaveBeenCalledWith({
         exec: expectedPath,
       });

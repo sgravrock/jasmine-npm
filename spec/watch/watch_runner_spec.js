@@ -52,7 +52,7 @@ describe('watch runner', function() {
         this.testJasmine.start().catch(fail);
 
         expect(this.cluster.setupPrimary).toHaveBeenCalledWith({
-          exec: path.join(__dirname, '../../bin/worker.js')
+          exec: path.join(__dirname, '../../bin/watch-worker.js')
         });
         await fastPoll(() => this.cluster.fork.calls.any());
         expect(this.cluster.fork).toHaveBeenCalledBefore(this.worker.configure);
