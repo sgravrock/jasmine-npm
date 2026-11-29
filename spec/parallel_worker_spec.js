@@ -281,6 +281,7 @@ describe('ParallelWorker', function() {
       expect(loader.load).toHaveBeenCalledWith('/some/dir/helper1.js');
       expect(this.clusterWorker.send).not.toHaveBeenCalledWith({type: 'booted'});
 
+      this.clusterWorker.send.calls.reset();
       resolveHelperPromises[1]();
       await poll(() => this.clusterWorker.send.calls.any());
       expect(this.clusterWorker.send).toHaveBeenCalledWith({type: 'booted'});
