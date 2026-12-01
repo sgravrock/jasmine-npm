@@ -1,8 +1,8 @@
 const cluster = require('node:cluster');
-const ParallelWorker = require('../lib/parallel_worker');
+const WatchWorker = require("../lib/watch/watch_worker");
 const Loader = require('../lib/loader');
 
-new ParallelWorker({
+new WatchWorker({
   loader: new Loader(),
   process,
   clusterWorker: cluster.worker
