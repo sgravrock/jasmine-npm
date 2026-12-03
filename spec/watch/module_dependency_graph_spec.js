@@ -1,5 +1,5 @@
 const { pathToFileURL } = require('node:url');
-const {findDependents, transitiveDependents} = require('../../lib/watch/module_dependendy_graph');
+const {findDependencies, transitiveDependents} = require('../../lib/watch/module_dependendy_graph');
 
 describe("Module dependency graph utilities", function() {
   describe('findDependents', function () {
@@ -12,7 +12,7 @@ describe("Module dependency graph utilities", function() {
         loader,
         registerHooks: registry.registerHooks.bind(registry) };
 
-      const promise = findDependents(['foo', 'bar'], options);
+      const promise = findDependencies(['foo', 'bar'], options);
 
       await fastPoll(() => registry.resolve && loader.resolvers.foo);
 
@@ -51,7 +51,7 @@ describe("Module dependency graph utilities", function() {
         loader,
         registerHooks: registry.registerHooks.bind(registry) };
 
-      const promise = findDependents(['foo'], options);
+      const promise = findDependencies(['foo'], options);
       await fastPoll(() => registry.resolve && loader.resolvers.foo);
       registry.addResolution('something else', {parentURL: 'parent of foo'}, {url: 'url of foo'});
       loader.resolvers.foo();
@@ -69,7 +69,7 @@ describe("Module dependency graph utilities", function() {
         loader,
         registerHooks: registry.registerHooks.bind(registry) };
 
-      const promise = findDependents(['foo'], options);
+      const promise = findDependencies(['foo'], options);
       await fastPoll(() => registry.resolve && loader.resolvers.foo);
       registry.addResolution('foo', {parentURL: 'parent of foo'}, {url: 'url of foo'});
       registry.addResolution('something else', {}, {url: 'url of something else'});
@@ -88,7 +88,7 @@ describe("Module dependency graph utilities", function() {
         loader,
         registerHooks: registry.registerHooks.bind(registry) };
 
-      const promise = findDependents(['foo'], options);
+      const promise = findDependencies(['foo'], options);
 
       await fastPoll(() => registry.resolve && loader.resolvers.foo);
 
@@ -109,7 +109,7 @@ describe("Module dependency graph utilities", function() {
         .and.returnValue({ deregister });
       const loader = new FakeLoader();
 
-      const promise = findDependents(['foo'], {registerHooks, loader});
+      const promise = findDependencies(['foo'], {registerHooks, loader});
       expect(registerHooks).toHaveBeenCalledOnceWith({
         resolve: jasmine.any(Function)
       });
@@ -139,7 +139,7 @@ describe("Module dependency graph utilities", function() {
         }
 
         const basePath = '../fixtures/dependency-graph/';
-        const urlDependencies = await findDependents([
+        const urlDependencies = await findDependencies([
           require.resolve(basePath + 'root.cjs'),
           require.resolve(basePath + 'root.mjs'),
         ]);

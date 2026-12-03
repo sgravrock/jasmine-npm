@@ -30,7 +30,7 @@ describe('WatchWorker', function() {
         .and.returnValue(Promise.resolve(dependencyGraph));
       new WatchWorker({
         clusterWorker,
-        findDependents,
+        findDependencies: findDependents,
         process: stubProcess()
       });
       clusterWorker.send.calls.reset();
