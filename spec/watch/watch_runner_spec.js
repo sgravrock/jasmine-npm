@@ -4,7 +4,7 @@ const {WatchRunner, discoverDependencies} = require('../../lib/watch/watch_runne
 const {sharedRunnerBehaviors} = require('../shared_runner_behaviors');
 
 describe('watch runner', function() {
-  beforeEach(function () {
+  beforeEach(function() {
     this.cluster = jasmine.createSpyObj(
       'cluster',
       ['setupPrimary', 'fork'],
@@ -48,7 +48,11 @@ describe('watch runner', function() {
       });
 
       it('gets the dependency graph from a worker', async function () {
-        await this.testJasmine.loadConfig({});
+        await this.testJasmine.loadConfig({
+          spec_dir: 'spec/fixtures/example/spec',
+          spec_files: ['**/*Spec.js'],
+          helpers: ['helpers/**/*.js']
+        });
         this.testJasmine.start().catch(fail);
 
         expect(this.cluster.setupPrimary).toHaveBeenCalledWith({
@@ -59,8 +63,14 @@ describe('watch runner', function() {
 
         this.worker.resolveConfigure();
         await fastPoll(() => this.worker.send.calls.any());
-        expect(this.worker.send)
-          .toHaveBeenCalledWith({type: 'findDependencies'});
+        const base = path.resolve('spec/fixtures/example/spec');
+        expect(this.worker.send).toHaveBeenCalledWith({
+          type: 'findDependencies',
+          roots: [
+            path.join(base, 'jasmine_examples/FooSpec.js'),
+            path.join(base, 'helpers/jasmine_examples/SpecHelper.js'),
+          ]
+        });
       });
     });
   });
@@ -69,14 +79,18 @@ describe('watch runner', function() {
     it('gets the dependency graph from a worker, then stops the worker', async function() {
       this.cluster.fork();
       const config = {some: 'configuration'};
-      const promise = discoverDependencies(config, this.worker);
+      const roots = ['a.js', 'b.js'];
+      const promise = discoverDependencies(config, roots, this.worker);
       expect(this.worker.configure).toHaveBeenCalledWith(config);
       expect(this.worker.send).not.toHaveBeenCalled();
 
+      this.worker.send.calls.reset();
       this.worker.resolveConfigure();
       await fastPoll(() => this.worker.send.calls.any());
-      expect(this.worker.send)
-        .toHaveBeenCalledWith({type: 'findDependencies'});
+      expect(this.worker.send).toHaveBeenCalledWith({
+        type: 'findDependencies',
+        roots
+      });
       expect(this.worker.onMessage).toHaveBeenCalledTimes(1);
       expect(this.worker.disconnect).not.toHaveBeenCalled();
 
@@ -93,7 +107,7 @@ describe('watch runner', function() {
 
     it('rejects the returned promise if the worker exits unexpectedly', async function() {
       this.cluster.fork();
-      const promise = discoverDependencies({}, this.worker);
+      const promise = discoverDependencies({}, [], this.worker);
       this.worker.emit('unexpectedExit');
       await expectAsync(promise).toBeRejectedWithError(
         'Unexpected worker exit while building dependency graph');
